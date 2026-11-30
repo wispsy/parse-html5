@@ -11,8 +11,8 @@ dependencies = []
 classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3.14", "Typing :: Typed"]
 
 [project.urls]
-Repository = "https://github.com/wispsy/parse_html5"
-Issues = "https://github.com/wispsy/parse_html5/issues"
+Repository = "https://github.com/wispsy/parse-html5"
+Issues = "https://github.com/wispsy/parse-html5/issues"
 
 [dependency-groups]
 dev = ["pytest>=8"]
