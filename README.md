@@ -1,11 +1,29 @@
-# parse-html5
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="docs/assets/parse-html5-avatar.png" width="75" alt="parse-html5 mark" />
+    </td>
+    <td valign="middle">
+      <h1>parse-html5</h1>
+      <a href="#verification"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-manual-lightgrey" alt="CI 🍑: manual" /></a>
+      <a href="https://pypi.org/project/parse-html5/"><img src="https://img.shields.io/pypi/v/parse-html5" alt="PyPI version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.14%2B-blue" alt="Python 3.14+" /></a>
+    </td>
+  </tr>
+</table>
+
 
 Source-preserving HTML5 parsing and safe typed HTML rendering.
 Python 3.14+, with no runtime dependencies.
 
+## Quickstart
+
 ```sh
 python -m pip install parse-html5
 ```
+
+In a compatible [evok](https://github.com/wispsy/evok) project, run
+`ev add parse-html5` followed by `ev install`.
 
 ```python
 from parse_html5 import parse, parse_fragment, render
@@ -13,7 +31,7 @@ from parse_html5 import parse, parse_fragment, render
 document = parse('<main><h1>Hello &amp; welcome</h1><br></main>')
 assert document.children[0].name == "main"
 assert document.children[0].source.startswith("<main>")
-assert "&amp;" not in render(document)  # Text is escaped as needed
+assert "&amp;" in render(document)  # Text is escaped as needed
 
 fragment = parse_fragment('<p>one</p><p>two</p>')
 assert len(fragment.children) == 2
@@ -34,10 +52,16 @@ Void elements and raw-text elements are recognized. Optional HTML end tags
 receive common correction behavior, including paragraph, list-item, table,
 definition-list and option closures.
 
-Development and distribution qualification:
+## Verification
+
+Hosted CI 🍑 is manual. On GitHub dispatch the CI workflow; on GitLab start and
+play the manual branch job. To qualify a release, dispatch the release workflow
+on the version tag. Upload remains off unless you select the publish input.
+
+Locally, use CPython 3.14 in an isolated environment:
 
 ```sh
-uv sync --locked
-uv run --frozen python -m pytest
-uv run --frozen python scripts/check_distribution.py --output-dir /tmp/parse-html5-candidate
+python -m pip install --require-hashes --only-binary=:all: -r .ci/bootstrap.txt
+python scripts/verify.py
+python scripts/check_distribution.py --output-dir dist
 ```

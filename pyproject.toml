@@ -2,7 +2,8 @@
 name = "parse-html5"
 version = "0.1.0"
 description = "Source-preserving HTML5 parsing and safe typed HTML rendering"
-readme = "README.md"
+readme = "README-pypi.md"
+keywords = ["html5", "parser", "html", "syntax-tree", "source-spans", "rendering"]
 requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,17 +15,9 @@ classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Pytho
 Repository = "https://github.com/wispsy/parse-html5"
 Issues = "https://github.com/wispsy/parse-html5/issues"
 
-[dependency-groups]
-dev = ["pytest>=8"]
-
 [build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+requires = ["evok-build==0.1.1"]
+build-backend = "evok_build.backend"
 
-[tool.uv.build-backend]
-source-include = ["tests/**", "docs/**", "scripts/**", "examples/**", "LICENSE", "README.md", "PROVENANCE.md", "CHANGELOG.md"]
-
-[tool.pytest.ini_options]
-addopts = ["-ra", "--strict-config", "--strict-markers"]
-testpaths = ["tests"]
-filterwarnings = ["error"]
+[tool.evok-build]
+source-include = ["tests/**", "docs/**", "scripts/**", "examples/**", "LICENSE", "README.md", "README-pypi.md", "PROVENANCE.md", "CHANGELOG.md"]

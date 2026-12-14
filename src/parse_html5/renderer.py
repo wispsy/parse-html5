@@ -14,7 +14,6 @@ from .nodes import (
     Element,
     Fragment,
     ProcessingInstruction,
-    RAW_TEXT_ELEMENTS,
     Text,
     VOID_ELEMENTS,
 )
