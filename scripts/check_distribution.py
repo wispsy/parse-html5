@@ -7,7 +7,6 @@ from email.parser import BytesParser
 from email.policy import default
 import hashlib
 import io
-import importlib.metadata
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,7 +27,7 @@ PACKAGE_FILES = {
 TEST_FILES = {"test_parser.py", "test_renderer.py"}
 EXAMPLE_FILES = {"basic.py"}
 SOURCE_FILES = {
-    "README.md", "CHANGELOG.md", "LICENSE", "PROVENANCE.md",
+    "README.md", "README-pypi.md", "docs/assets/parse-html5-avatar.png", "scripts/verify.py", "CHANGELOG.md", "LICENSE", "PROVENANCE.md",
     "docs/api.md", "examples/basic.py", "scripts/check_distribution.py",
     "src/parse_html5/__init__.py", "src/parse_html5/nodes.py",
     "src/parse_html5/parser.py", "src/parse_html5/renderer.py",
@@ -112,9 +111,9 @@ def verify_record(files: dict[str, bytes], dist_info: str) -> None:
 def verify_install(artifact: Path, sandbox: Path, root: Path, version: str) -> None:
     sandbox.mkdir()
     environment = sandbox / "environment"
-    venv.EnvBuilder(with_pip=False).create(environment)
+    venv.EnvBuilder(with_pip=True).create(environment)
     python = environment / ("Scripts/python.exe" if __import__("os").name == "nt" else "bin/python")
-    args = ["uv", "pip", "install", "--python", str(python), "--no-deps"]
+    args = [str(python), "-m", "pip", "install", "--no-deps"]
     if artifact.suffix == ".whl":
         args.append("--no-index")
     run([*args, str(artifact)], cwd=sandbox)
@@ -129,8 +128,6 @@ def verify_install(artifact: Path, sandbox: Path, root: Path, version: str) -> N
             "package imported outside isolated environment")
     require(installed["version"] == installed["metadata"] == version, "installed version differs")
     require(installed["requirements"] in (None, []), "installed runtime requirements are nonempty")
-    run(["uv", "pip", "install", "--python", str(python),
-         "pytest==" + importlib.metadata.version("pytest")], cwd=sandbox)
     tests, examples = sandbox / "tests", sandbox / "examples"
     tests.mkdir()
     examples.mkdir()
@@ -138,8 +135,8 @@ def verify_install(artifact: Path, sandbox: Path, root: Path, version: str) -> N
         shutil.copyfile(root / "tests" / name, tests / name)
     for name in EXAMPLE_FILES:
         shutil.copyfile(root / "examples" / name, examples / name)
-    run([str(python), "-I", "-W", "error::ResourceWarning", "-m", "pytest",
-         str(tests), "-q"], cwd=sandbox)
+    run([str(python), "-I", "-W", "error::ResourceWarning", "-m", "unittest",
+         "discover", "-s", str(tests), "-q"], cwd=sandbox)
     for name in sorted(EXAMPLE_FILES):
         run([str(python), "-I", str(examples / name)], cwd=sandbox)
     print(f"Independent install passed: {artifact.name}", flush=True)
@@ -161,8 +158,7 @@ def main() -> None:
     source = output / f"parse_html5-{version}.tar.gz"
     require({path.name for path in output.iterdir()} <= {wheel.name, source.name, ".gitignore"},
             "output directory contains unexpected files")
-    run(["uv", "build", "--sdist", "--wheel", "--no-create-gitignore",
-         "--out-dir", str(output), str(root)], cwd=root)
+    run(["ev", "build", "--backend", "declared", "--dist", str(output), str(root)], cwd=root)
     require(wheel.is_file() and source.is_file(), "expected distributions were not built")
     files = wheel_files(wheel)
     dist_info = f"parse_html5-{version}.dist-info"
@@ -177,23 +173,23 @@ def main() -> None:
     wheel_metadata = BytesParser(policy=default).parsebytes(files[f"{dist_info}/WHEEL"])
     require(wheel_metadata.get("Root-Is-Purelib") == "true", "wheel must be pure Python")
     require(wheel_metadata.get_all("Tag") == ["py3-none-any"], "unexpected wheel tag")
-    verify_metadata(files[f"{dist_info}/METADATA"], (root / "README.md").read_bytes(), version)
+    verify_metadata(files[f"{dist_info}/METADATA"], (root / "README-pypi.md").read_bytes(), version)
     verify_record(files, dist_info)
     archived = source_files(source, f"parse_html5-{version}")
-    expected_source = SOURCE_FILES | {"PKG-INFO", "pyproject.toml", "pyproject.toml.orig"}
+    expected_source = SOURCE_FILES | {"PKG-INFO", "pyproject.toml"}
     require(set(archived) == expected_source, f"sdist allowlist differs: {set(archived) ^ expected_source}")
     for name in SOURCE_FILES:
         require(archived[name] == (root / name).read_bytes(), f"sdist source differs: {name}")
-    require(archived["pyproject.toml.orig"] == (root / "pyproject.toml").read_bytes(),
-            "original configuration differs")
     require(tomllib.loads(archived["pyproject.toml"].decode()) == config,
             "sdist configuration semantics differ")
     require(archived["PKG-INFO"] == files[f"{dist_info}/METADATA"], "sdist and wheel metadata differ")
     with tempfile.TemporaryDirectory(prefix="parse_html5-distributions-") as temporary:
         sandbox = Path(temporary)
         rebuild = sandbox / "rebuild"
-        run(["uv", "build", "--wheel", "--no-create-gitignore",
-             "--out-dir", str(rebuild), str(source)], cwd=sandbox)
+        with tarfile.open(source, "r:gz") as archive:
+            archive.extractall(sandbox / "source", filter="data")
+        run(["ev", "build", "--backend", "declared", "--dist", str(rebuild),
+             str(sandbox / "source" / f"parse_html5-{version}")], cwd=sandbox)
         rebuilt = wheel_files(rebuild / wheel.name)
         require(set(rebuilt) == expected_wheel, "source rebuild allowlist differs")
         build_headers = {f"{dist_info}/WHEEL", f"{dist_info}/RECORD"}

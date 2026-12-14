@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
-from typing import Iterable
 
 from .nodes import (
     Attribute,
