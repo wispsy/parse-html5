@@ -16,7 +16,7 @@ from .nodes import (
 from .parser import ParseOptions, ParseError, decode_entities, parse, parse_fragment
 from .renderer import render
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Attribute",

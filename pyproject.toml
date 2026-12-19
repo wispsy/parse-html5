@@ -1,8 +1,8 @@
 [project]
 name = "parse-html5"
-version = "0.1.0"
+version = "0.1.1"
 description = "Source-preserving HTML5 parsing and safe typed HTML rendering"
-readme = "README-pypi.md"
+readme = "README.md"
 keywords = ["html5", "parser", "html", "syntax-tree", "source-spans", "rendering"]
 requires-python = ">=3.14"
 license = "MIT"
@@ -20,4 +20,4 @@ requires = ["evok-build==0.2.0"]
 build-backend = "evok_build.backend"
 
 [tool.evok-build]
-source-include = ["tests/**", "docs/**", "scripts/**", "examples/**", "LICENSE", "README.md", "README-pypi.md", "PROVENANCE.md", "CHANGELOG.md"]
+source-include = ["tests/**", "docs/**", "scripts/**", "examples/**", "LICENSE", "README.md", "PROVENANCE.md", "CHANGELOG.md"]

@@ -1,13 +1,13 @@
 <table>
   <tr>
     <td valign="middle">
-      <img src="docs/assets/parse-html5-avatar.png" width="75" alt="parse-html5 mark" />
+      <img src="https://raw.githubusercontent.com/wispsy/parse-html5/main/docs/assets/parse-html5-avatar.png" width="75" alt="parse-html5 mark" />
     </td>
     <td valign="middle">
       <h1>parse-html5</h1>
-      <a href="#verification"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-manual-lightgrey" alt="CI 🍑: manual" /></a>
-      <a href="https://pypi.org/project/parse-html5/"><img src="https://img.shields.io/pypi/v/parse-html5" alt="PyPI version" /></a>
-      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.14%2B-blue" alt="Python 3.14+" /></a>
+      <a href="https://github.com/wispsy/parse-html5/actions/workflows/checks.yaml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/parse-html5/"><img src="https://img.shields.io/pypi/v/parse-html5" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="python | 3.14+" /></a>
     </td>
   </tr>
 </table>
@@ -22,7 +22,7 @@ Python 3.14+, with no runtime dependencies.
 python -m pip install parse-html5
 ```
 
-In a compatible [evok](https://github.com/wispsy/evok) project, run
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
 `ev add parse-html5` followed by `ev install`.
 
 ```python
